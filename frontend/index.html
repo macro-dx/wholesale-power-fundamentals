@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wholesale Power &amp; Transmission Fundamentals | Fernando Nuno, CFA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Suite Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="../../index.html" class="brand-link">Fernando Nuno, CFA</a>
+        <span class="header-sep" aria-hidden="true">|</span>
+        <nav class="suite-nav" aria-label="Fundamental energy research suite">
+          <a href="#" class="suite-tab active" aria-current="page">Wholesale Power</a>
+          <span class="suite-tab disabled" title="Coming next in Fundamental Research series">Natural Gas Basis</span>
+          <span class="suite-tab disabled" title="Coming next in Fundamental Research series">Utility Valuation</span>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="../../index.html#research" class="nav-link">&larr; Portfolio</a>
+        <a href="https://github.com/macro-dx/wholesale-power-fundamentals" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+
+    <!-- 1. Editorial Research Masthead -->
+    <section class="masthead">
+      <div class="masthead-grid">
+        <div class="masthead-left">
+          <h1 class="page-title">Wholesale Power &amp; Transmission Fundamentals</h1>
+          <p class="page-lead">
+            Regional hourly price shaping, heat-rate implied dispatch margins, battery storage arbitrage, and zonal congestion basis across US wholesale power markets.
+          </p>
+
+          <div class="note-switcher">
+            <div class="note-tabs" role="tablist" aria-label="Research overview notes">
+              <button type="button" role="tab" class="note-tab active" data-note="scope" aria-selected="true">What it models</button>
+              <button type="button" role="tab" class="note-tab" data-note="desk" aria-selected="false">Desk application</button>
+              <button type="button" role="tab" class="note-tab" data-note="limits" aria-selected="false">Key limitations</button>
+            </div>
+            <p id="note-body" class="note-body">
+              Constructs 24-hour seasonal pricing shapes and 12-month forward curves across 6 US ISO hubs. Computes implied market heat rates, CCGT and peaker spark spreads, 4-hour battery storage (TB4) arbitrage, and zonal transmission basis.
+            </p>
+          </div>
+        </div>
+
+        <aside class="masthead-aside">
+          <dl class="spec-ledger">
+            <div class="spec-row">
+              <dt>Market coverage</dt>
+              <dd class="mono">ERCOT &middot; CAISO &middot; PJM &middot; ISO-NE</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Asset classes</dt>
+              <dd class="mono">CCGT &middot; Peaker &middot; 4-Hr BESS &middot; CRR</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Fuel anchor</dt>
+              <dd id="spec-fuel" class="mono">Henry Hub $3.15 + Basis</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Granularity</dt>
+              <dd class="mono copper">HE 1-24 &middot; 12M Forward</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. Hub Title, Season Toggle & 6-Column Regional Dossier Strip -->
+    <section class="hub-selector-section">
+      <div class="hub-header-bar">
+        <div class="hub-heading-wrap">
+          <h2 id="hub-title" class="hub-title">
+            ERCOT Houston Hub <span class="mono copper hub-code">HB_HOUSTON</span>
+          </h2>
+          <p id="hub-sub" class="hub-sub">
+            ERCOT &nbsp;&middot;&nbsp; Houston Ship Channel <span class="mono strong">$3.25/MMBtu</span> &nbsp;&middot;&nbsp; Corridor: West &rarr; Houston &nbsp;&middot;&nbsp; Summer Shape
+          </p>
+        </div>
+
+        <div class="season-toggle" role="radiogroup" aria-label="Season">
+          <button type="button" class="season-btn active" data-season="summer">Summer</button>
+          <button type="button" class="season-btn" data-season="winter">Winter</button>
+          <button type="button" class="season-btn" data-season="shoulder">Shoulder</button>
+        </div>
+      </div>
+
+      <div id="hub-strip" class="hub-strip" role="listbox" aria-label="Select wholesale power hub"></div>
+    </section>
+
+    <!-- 3. Asymmetric Editorial Centerpiece (24-Hr Shape + Hub Economics Ledger) -->
+    <section class="centerpiece-band">
+      <div class="centerpiece-chart-col">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">24-hour price shape &amp; merit-order dispatch</h2>
+            <p class="panel-sub">Hover HE 1-24 to inspect hourly LMP against CCGT (7.0 HR) and Peaker (10.0 HR) marginal cost.</p>
+          </div>
+          <div class="chart-legend">
+            <span><i class="leg-solid"></i>Hourly LMP</span>
+            <span><i class="leg-dashed"></i>CCGT</span>
+            <span><i class="leg-dotted"></i>Peaker</span>
+          </div>
+        </div>
+
+        <div id="shape-chart" class="chart-box"></div>
+
+        <div id="shape-readout" class="readout-strip readout-forest mono">
+          Hover over HE 1-24 to inspect hourly dispatch economics.
+        </div>
+      </div>
+
+      <aside class="centerpiece-ledger-col">
+        <h2 class="ledger-heading">Hub economics summary</h2>
+
+        <div class="ledger-list">
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">On-peak LMP (5&times;16)</span>
+              <span id="d-rel" class="ledger-sub">vs. 6-hub median</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-lmp" class="mono ledger-val-lg">$68.50</span>
+              <span id="d-off" class="mono ledger-sub-val">Off $29.4/MWh</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">Implied market heat rate</span>
+              <span id="d-gas" class="ledger-sub">Regional gas benchmark</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-ihr" class="mono ledger-val">21.1x</span>
+              <span id="d-mc" class="mono ledger-sub-val">CCGT $25.8/MWh</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">CCGT spark spread</span>
+              <span id="d-ct" class="ledger-sub">Peaker margin</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-spark" class="mono ledger-val green">$42.75</span>
+              <span id="d-kirk" class="mono ledger-sub-val">Kirk opt $45.1</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">4-hr BESS TB4 arbitrage</span>
+              <span id="d-bess-kw" class="ledger-sub">85% RTE revenue</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-tb4" class="mono ledger-val copper">$74.20</span>
+              <span class="mono ledger-sub-val">$/MWh daily spread</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">Transmission basis (CRR)</span>
+              <span id="d-corr" class="ledger-sub">Corridor fair value</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-basis" class="mono ledger-val">+$14.20</span>
+              <span id="d-b95" class="mono ledger-sub-val red">P95 +$44/MWh</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Lower Row: 12-Month Forward Curve + Asset-Class Margin Comparison -->
+    <section class="lower-band">
+      <div class="lower-left-col">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">12-month forward power &amp; spark spread curve</h2>
+            <p class="panel-sub">Monthly On-Peak forward LMP ($/MWh) overlaid with CCGT spark spread bars.</p>
+          </div>
+        </div>
+        <div id="fwd-chart" class="chart-box"></div>
+        <div id="fwd-readout" class="readout-strip readout-copper mono">
+          Hover over Jan-Dec to inspect monthly forward power &amp; spark spreads.
+        </div>
+      </div>
+
+      <div class="lower-right-col">
+        <div>
+          <h2 class="panel-title panel-title-ruled">Asset-class gross margin comparison</h2>
+          <p class="panel-sub" style="margin-top: 8px;">Seasonal unit economics ($/MWh) across generation, storage, and transmission rights.</p>
+          <div id="margin-bars" class="margin-bars"></div>
+        </div>
+        <div id="desk-thesis" class="readout-strip readout-forest desk-note">
+          <strong class="strong">Desk thesis:</strong> Loading regional market structure...
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Analytical Workbench Tabs -->
+    <section class="workbench-band">
+      <div class="workbench-tabs" role="tablist" aria-label="Analytical workbench">
+        <button type="button" role="tab" class="wb-tab active" data-wb="stress" aria-selected="true">Dispatch &amp; Fuel Overrides</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="compare" aria-selected="false">6-Hub Comparison</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="crr" aria-selected="false">Transmission &amp; CRR Schedule</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="brief" aria-selected="false">Executive Market Brief</button>
+      </div>
+
+      <!-- Tab 1: Dispatch & Fuel Overrides -->
+      <div id="wb-stress" class="wb-panel active">
+        <div class="stress-header">
+          <div>
+            <h3 class="wb-heading">Interactive fuel, load &amp; plant efficiency overrides</h3>
+            <p class="panel-sub">Adjust gas basis, weather-driven load stress, CCGT heat rate, or battery efficiency to recompute all charts and dispatch margins live.</p>
+          </div>
+          <button type="button" id="reset-stress" class="btn-square-outline">Reset to baseline</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-gas">Natural gas price shock</label>
+              <span id="val-gas" class="mono strong">$0.00/MMBtu</span>
+            </div>
+            <input type="range" id="sl-gas" min="-1.5" max="4.0" step="0.1" value="0" />
+            <span class="slider-hint">Shifts delivered fuel cost and passes through via marginal heat rate</span>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-load">Load &amp; weather demand shock</label>
+              <span id="val-load" class="mono strong">0%</span>
+            </div>
+            <input type="range" id="sl-load" min="-15" max="30" step="1" value="0" />
+            <span class="slider-hint">Applies peak-hour convexity to hourly LMP and corridor congestion</span>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-hr">CCGT heat rate</label>
+              <span id="val-hr" class="mono strong">7.0 MMBtu/MWh</span>
+            </div>
+            <input type="range" id="sl-hr" min="6.2" max="8.5" step="0.1" value="7.0" />
+            <span class="slider-hint">Combined-cycle thermal efficiency (default 7.0 HR, $3.00 VOM)</span>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-rte">4-hr BESS round-trip efficiency</label>
+              <span id="val-rte" class="mono strong">85%</span>
+            </div>
+            <input type="range" id="sl-rte" min="75" max="92" step="1" value="85" />
+            <span class="slider-hint">Adjusts charging energy losses across the lowest 4 daily hours</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 6-Hub Comparison Table -->
+      <div id="wb-compare" class="wb-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hub</th>
+                <th>ISO</th>
+                <th class="num">Gas ($/MMBtu)</th>
+                <th class="num">On-Peak LMP</th>
+                <th class="num">Off-Peak LMP</th>
+                <th class="num">Implied HR</th>
+                <th class="num">CCGT Spark</th>
+                <th class="num">4-Hr TB4</th>
+                <th class="num">BESS $/kW-mo</th>
+                <th class="num">CRR Basis</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Transmission & CRR Schedule -->
+      <div id="wb-crr" class="wb-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Corridor</th>
+                <th>ISO</th>
+                <th>Source &rarr; Sink</th>
+                <th class="num">Summer ($/MWh)</th>
+                <th class="num">Winter ($/MWh)</th>
+                <th class="num">Shoulder ($/MWh)</th>
+                <th class="num">Active P95 Tail</th>
+                <th class="num">Annualized ($/MW-yr)</th>
+              </tr>
+            </thead>
+            <tbody id="crr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Gated Executive Market Brief -->
+      <div id="wb-brief" class="wb-panel">
+        <div class="brief-controls">
+          <div>
+            <h3 class="wb-heading">Generate desk market brief</h3>
+            <p class="panel-sub">Produces a concise institutional summary for the active hub, season, and stress scenario. Access code required (2 briefs per visitor).</p>
+          </div>
+          <form id="brief-form" class="brief-form">
+            <input type="password" id="brief-code" class="input-square mono" placeholder="Access code" autocomplete="off" required />
+            <button type="submit" id="brief-submit" class="btn-square-solid">Generate brief</button>
+          </form>
+        </div>
+        <div id="brief-status-msg" class="panel-sub" style="margin-top: 10px;"></div>
+        <div id="brief-output" class="brief-output hidden"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span id="footer-source">Source: FRED Henry Hub Spot (DHHNGSP) &amp; Public ISO Seasonal Benchmarks</span>
+      <span class="mono">Public benchmarks only &middot; No proprietary marks</span>
+    </footer>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
