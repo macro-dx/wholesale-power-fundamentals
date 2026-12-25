@@ -1,6 +1,6 @@
 {
   "henry_hub_usd": 3.15,
-  "henry_hub_date": "2026-12-24",
+  "henry_hub_date": "2026-12-25",
   "rf_rate": 0.043,
   "data_source": "Public ISO Seasonal Benchmarks (Baseline Henry Hub Anchor)",
   "hub_count": 6,
@@ -6216,5 +6216,5 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-24T18:06:46Z"
+  "generated_at_utc": "2026-12-25T18:07:19Z"
 }
